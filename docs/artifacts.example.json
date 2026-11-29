@@ -1,0 +1,18 @@
+{
+  "historical_development": "archives/historical_development.zip",
+  "component_metadata": "archives/component_metadata.zip",
+  "component_predictions": "archives/component_predictions.zip",
+  "component_repeat_6": "archives/component_repeat_6.zip",
+  "component_repeat_7": "archives/component_repeat_7.zip",
+  "holdout_regression": "archives/holdout_regression.zip",
+  "holdout_direction": "archives/holdout_direction.zip",
+  "linear_baselines": "archives/linear_baselines.zip",
+  "figure_assets": "archives/figure_assets.zip",
+  "matlab_sessions": "data",
+  "mlp_development": "saved/mlp_development",
+  "mode_specialists_development": "saved/mode_specialists_development",
+  "session_specialists_development": "saved/session_specialists_development",
+  "movement_mode_inputs": "saved/movement_mode_inputs",
+  "movement_mode_results": "archives/movement_mode_results.zip",
+  "paired_routing_results": "archives/paired_routing_results.zip"
+}

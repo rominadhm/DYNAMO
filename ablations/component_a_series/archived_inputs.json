@@ -1,0 +1,9 @@
+{
+  "frozen_core.py": "057323a8dcd0c6b90f1e4fb7cc377a7df5109eb4ae6f5ac4738ddd3740c306c0",
+  "run_component_ablation.py": "11afa6e068fdc5703cb362de3842111bab2bd0885d0eb2a15f109d4ad9c2901e",
+  "inputs/fold_manifest.json": "61a0169591c19a13efb276be08f0277939d4730844d6fe352b4ece160665ea31",
+  "inputs/fold_target_checks.json": "8e482209ca959011092baf7649e7e601f1051330eedf6aef30a773a5c320ab99",
+  "inputs/split_catalog.csv": "8b8eca086f056ad4721a8c19fe4964514230f83ea0892a18df8c14c0d93c0bc6",
+  "inputs/archived_F4_config.json": "e423135399b52667e07b230528a7691b99e36919d6462d8685203b1f52b8e0c3",
+  "inputs/archived_reference_metrics.csv": "6e8a34d22e4266057adfc624ae62ff26dfc7f36d1a712329ec619f9190f12a60"
+}

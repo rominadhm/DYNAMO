@@ -1,0 +1,8 @@
+/src/dynamo/*.py text eol=lf
+/src/dynamo/protocol/*.json text eol=lf
+/src/dynamo/protocol/*.csv text eol=lf
+
+# Preserve the archived fold manifest's exact, checksum-verified bytes.
+/src/dynamo/protocol/fold_manifest.json -text !eol whitespace=cr-at-eol
+/ablations/component_a_series/archived_F4_config.json -text !eol whitespace=cr-at-eol
+/ablations/component_a_series/fold_target_checks.json -text !eol whitespace=cr-at-eol

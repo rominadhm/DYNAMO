@@ -1,0 +1,221 @@
+{
+  "manuscript_version": "Submitted NeuroImage revision",
+  "external_access": "The artifact roles and hashes identify external reproducibility inputs. Confirm access and distribution terms with the corresponding author.",
+  "archive_model_ids": {
+    "F1": "F1",
+    "F2": "F2",
+    "F3": "F3",
+    "F4": "F5",
+    "F5": "A1",
+    "F6": "A2",
+    "F7": "A3",
+    "F8": "A4",
+    "F9": "F4"
+  },
+  "results": {
+    "Table 1": [
+      "holdout_regression",
+      "holdout_direction"
+    ],
+    "Table 2": [
+      "holdout_regression"
+    ],
+    "Table 3": [
+      "holdout_regression",
+      "holdout_direction",
+      "linear_baselines"
+    ],
+    "Table 4": [
+      "historical_development",
+      "mlp_development",
+      "mode_specialists_development",
+      "session_specialists_development"
+    ],
+    "Table 5": [
+      "movement_mode_inputs",
+      "movement_mode_results",
+      "paired_routing_results"
+    ],
+    "Figures 1, 3, 4 and 5": [
+      "figure_assets"
+    ],
+    "Figure 2": [
+      "matlab_sessions"
+    ],
+    "Figure 6": [
+      "holdout_regression"
+    ],
+    "Figure 7": [
+      "holdout_direction"
+    ],
+    "Figure 8": [
+      "holdout_regression",
+      "holdout_direction",
+      "linear_baselines"
+    ],
+    "Figure 9": [
+      "historical_development",
+      "component_metadata",
+      "component_predictions",
+      "component_repeat_6",
+      "component_repeat_7"
+    ],
+    "Figure 10": [
+      "historical_development"
+    ]
+  },
+  "artifacts": {
+    "component_metadata": {
+      "kind": "archive",
+      "original_name": "university_audit_metadata_20261119T220952Z.zip",
+      "sha256": "856a2bf1768d78ef5bec3eaaf31c24de2040beaaab6ec63207e588d18f3b6cd5"
+    },
+    "linear_baselines": {
+      "kind": "archive",
+      "original_name": "PLS_BASELINES_COMPLETE_RECOVERY_V1.zip",
+      "sha256": "a9714e1d36148262cfa4976b4965826ddc0c5f69de5165dfb73f3fb4912e40d6",
+      "critical_member": "final_refit_and_test.zip",
+      "inner_archive_sha256": "8a6d292d9f4a8edc99523b403cbc08d690f04a3ebddef8a3d8b49bee1c17c29e"
+    },
+    "historical_development": {
+      "kind": "archive",
+      "original_name": "F1-F5.zip",
+      "sha256": "aa9d2a4ce8eff363497e1eb020d667cd0b29b38b0512b629fb8a1b198b482543"
+    },
+    "component_repeat_6": {
+      "kind": "archive",
+      "original_name": "DYNAMO_Colab_Repeat6_Results.zip",
+      "sha256": "5b4136be3bca900024c4f800583e7dbe06dc4c3d81e913b657dab52a068bf492"
+    },
+    "holdout_direction": {
+      "kind": "archive",
+      "original_name": "dir_test.zip",
+      "sha256": "aaef243fadb11fa6687578c7acc55bdd064693f97d194febf670d031b6b0812b",
+      "critical_member": "dir_test/result2.zip!/result2/test/fixed_holdout_predictions.npz",
+      "prediction_sha256": "32d62fa3b871c42fded3552cc747ad07dee81cd1ebfadc2de3ad2a93bf2d2022"
+    },
+    "figure_assets": {
+      "kind": "archive",
+      "original_name": "figures_in_paper.zip",
+      "sha256": "4916b601e419b6988714ca8af1a0f7805ded8ba0433ada9b448f3e3932d57380",
+      "approved_panels": {
+        "fig1.pdf": {
+          "sha256": "0ab35881cc0277eeca4d143966fbcd45282442d9fd4b555577f1a783da433be4",
+          "expected": "0ab35881cc0277eeca4d143966fbcd45282442d9fd4b555577f1a783da433be4"
+        },
+        "fig2.pdf": {
+          "sha256": "acaa568cb337caab95e9215653628d40ba79f82e795a1811abf84cd138716283",
+          "expected": "acaa568cb337caab95e9215653628d40ba79f82e795a1811abf84cd138716283"
+        },
+        "representative_unit_manual_S3_U64_dir90.pdf": {
+          "sha256": "82c893d637e2bbc18431e299b9aaf4af8b6a44731803cc43a6e72be34b832e9d",
+          "expected": "82c893d637e2bbc18431e299b9aaf4af8b6a44731803cc43a6e72be34b832e9d"
+        },
+        "single_unit_behavior_output_association_journal_ABC_FINAL_FIXED.pdf": {
+          "sha256": "71f03d9591bace222f77cb5998fa72af92cc94edc0418f8182e5a964d137ef72",
+          "expected": "71f03d9591bace222f77cb5998fa72af92cc94edc0418f8182e5a964d137ef72"
+        }
+      }
+    },
+    "component_repeat_7": {
+      "kind": "archive",
+      "original_name": "DYNAMO_Colab_Repeat7_Results.zip",
+      "sha256": "76b4224cf098db4b388cdf35c2fad6d8f518cd3706ebeaa2f8e63656b5baecbf"
+    },
+    "holdout_regression": {
+      "kind": "archive",
+      "original_name": "F4_RESULTS_TESTt.zip",
+      "sha256": "45686293cad6f1fdcb1617375537b06019bc2e78efa3eb6ef1e933d67509af1c",
+      "critical_member": "F4_RESULTS_TESTt/test/fixed_holdout_predictions.npz",
+      "prediction_sha256": "993068b2a1b662c6f5228ca8dd4781e39da3cef58d0cf14edd9444fe04b9dd93"
+    },
+    "component_predictions": {
+      "kind": "archive",
+      "original_name": "university_audit_predictions_20261119T220952Z.zip",
+      "sha256": "14728ffc43dce63a707df2cb91cd80765551b389aa5e9185c00ad533ec78d594"
+    },
+    "movement_mode_results": {
+      "kind": "archive",
+      "original_name": "DYNAMO_200_Models_Results.zip",
+      "sha256": "25314cd7642a484a3a301f2626764dcc7854181a45f750581a65b8d20433e63d",
+      "critical_member": "mode_temporal_historical_full/all_predictions.csv"
+    },
+    "matlab_sessions": {
+      "kind": "directory",
+      "members_sha256": {
+        "trial_data_1.mat": "9de13f6b46d6530f43bb0ca3837d7cb5f84c2edadb04821e330277907b78c79e",
+        "trial_data_2.mat": "e1255038009ab0673559e82b48b7d1a6258b5af8a7871d459ca45fde43453d38",
+        "trial_data_3.mat": "9a10c24141e700f9c45989475f2fb7225a5be40cb69918333c952ddf7892658c",
+        "trial_data_4.mat": "9d061e753fea3a3e81852d8b305097b96b059ef4a0c55f8d2b015d2bfc100da7"
+      },
+      "figure_2_reference_render": {
+        "sha256": "a1313d2a2e9db40e48b6a105e2b5b8bbfc0a62326ce34e944c834a5114f31dfe",
+        "expected": "a1313d2a2e9db40e48b6a105e2b5b8bbfc0a62326ce34e944c834a5114f31dfe"
+      }
+    },
+    "mlp_development": {
+      "kind": "directory",
+      "members_sha256": {
+        "complete.json": "9d71ccf65b3562fe9fe6f057c94eff87a2885b85dac7aef10ac2aad859ee94d5",
+        "repeat_scores.csv": "07cad2f3033fba62a6817d8d4e1c4f0f65f912a5828e74b7d6130d6c9c65985a",
+        "MLP_repeat_3_pooled_oof.npz": "8ff354e3cd9537e0518ea64e1640192c43edc9ec5abbd4b06d7b83f74762adc7",
+        "MLP_repeat_4_pooled_oof.npz": "cf7f52492e381a47e3fca7dabc4c1926b36a3595e332d9c9d82e0a5a74bd64c4",
+        "MLP_repeat_5_pooled_oof.npz": "ac351a1aeb39815961987da3d953876d981be13065da265ed57dcd34540b682b",
+        "MLP_repeat_6_pooled_oof.npz": "7a27a1ae2921ecbf2f2cb09c527edfef5e7094785b902288064383dbca94a661",
+        "MLP_repeat_7_pooled_oof.npz": "2333e0b4f62ff58044b2931b5284bed2982c01eea5874b099c1856af7608a7ca"
+      }
+    },
+    "mode_specialists_development": {
+      "kind": "directory",
+      "members_sha256": {
+        "complete.json": "4db7eaa578f1ce8146d467f05261dee9a27ce78168b5c551308791ba5e73977d",
+        "repeat_scores.csv": "a62a77d4e7caadc2a27449fa345ff810e22d5031bba16343f79d98302cb23688",
+        "Specialists_repeat_3_pooled_oof.npz": "f46eaccec46db549c3071a0d6f2d15c9a8a572664815ad0a75cbc41927d43832",
+        "Specialists_repeat_4_pooled_oof.npz": "5064264dfe6d277c2751eef0b9dca7f160ae23efbb4ed716e422086bd7fc907c",
+        "Specialists_repeat_5_pooled_oof.npz": "70459754d8cbbca1c7fc691d09b0c9fa59af6a5046efd320626373ecf046ad7d",
+        "Specialists_repeat_6_pooled_oof.npz": "58325c7e0bcf5ab8e2c4e237efaec5d4c8adf448c3db770cf866e681288a04f0",
+        "Specialists_repeat_7_pooled_oof.npz": "8bce09f78fd40d24281821dafcdfcd82656264292ac1079066143a6796a6b209"
+      }
+    },
+    "session_specialists_development": {
+      "kind": "directory",
+      "members_sha256": {
+        "complete.json": "776f744a01f4c1aab3ab909d1483f4adbb60f70256cf514990f0bf5628b1b995",
+        "repeat_scores.csv": "22ac18446092bbdd1d3684bdf349fa2053f932ad231bead65c822d9428481c6e",
+        "comparison.csv": "838143d49e65c2027047172196dddc887af643547ed2a32871ec271fdbd295a9",
+        "Session_specialists_repeat_3_pooled_oof.npz": "9ccc1faa8f8910b0d8eed6131d865ddb2b1bcf5834e2a34c3e701d1c4cf3af1c",
+        "Session_specialists_repeat_4_pooled_oof.npz": "7686df95aeb3a60c4b4c3504e31db1e514914cde57af649838ba851a0e2d5b40",
+        "Session_specialists_repeat_5_pooled_oof.npz": "b0e6ce5d5344d36a7a5280c391484197fc3043a99660357dd6ccc171d2d5c6f4",
+        "Session_specialists_repeat_6_pooled_oof.npz": "dcc892c642f10f35532dfc8e4e1f2aa08e8512126610a8cbef2a0bc0a894a6a8",
+        "Session_specialists_repeat_7_pooled_oof.npz": "e43ceba7342a81db47b7bf3142743ea7a1529b07694ee914afdfe0d47c433b54"
+      }
+    },
+    "movement_mode_inputs": {
+      "kind": "directory",
+      "members_sha256": {
+        "inputs/fold_manifest.json": "61a0169591c19a13efb276be08f0277939d4730844d6fe352b4ece160665ea31",
+        "inputs/split_catalog.csv": "8b8eca086f056ad4721a8c19fe4964514230f83ea0892a18df8c14c0d93c0bc6",
+        "inputs/epoch_mode_probabilities.csv": "614fb4139303f6c68a789639cc598e599313d3441dd511b4e9f59fac21cc7c35",
+        "inputs/classifier_fit_records.csv": "d28ca21c24d3dc8351028e6b748078a0ea7bf3c843bfeb167eded5c5160ca4c9"
+      }
+    },
+    "paired_routing_results": {
+      "kind": "archive",
+      "original_name": "DYNAMO_F4_FINAL_RESULTS.zip",
+      "critical_member": "full/run_config.json",
+      "validation": "25 independently retrained Development decoder checkpoints with matched frozen routing. See docs/SUBMITTED_RESULTS.md."
+    }
+  },
+  "submitted_figure_pdf_sha256": {
+    "combined_regression_direction_4panel_final.pdf": "2a4a50ac3afb984bfc472a6536d97d5fe62c97ead7164f02ae70afa7c5fa594f",
+    "dynamo_direction_confusion_active_passive_D025_PW100.pdf": "446d9b8227c9f46c1659c26d1fafdb39a6a112dabf1f4761a5cde5dc48658b04",
+    "DYNAMO_v19_session_monkey_performance_F9_blue_tall.pdf": "151bbadc51b64bbd4fdc777955f1965faf549c393023e66112231390528839f2",
+    "fig1.pdf": "7fd4a103911c5d4cb72b93c555abb3f6ddac5525fb6409a3753de1889f89c930",
+    "fig2.pdf": "acaa568cb337caab95e9215653628d40ba79f82e795a1811abf84cd138716283",
+    "Figure_5_predict_vs_true_only_fixed_holdout.pdf": "26603ad5679c3088ab5418129dd37b26f9cb21d809f4f400bec84f5be2802757",
+    "Figure_8_DYNAMO_F1_F9.pdf": "c92b5a4e7a3cd2f92e3d230e9521e6df8968f9edeaa717a821d9e5c4d148ac83",
+    "representative_unit_manual_S3_U64_dir90.pdf": "82c893d637e2bbc18431e299b9aaf4af8b6a44731803cc43a6e72be34b832e9d",
+    "s1_unit_firing_rates.pdf": "a1313d2a2e9db40e48b6a105e2b5b8bbfc0a62326ce34e944c834a5114f31dfe",
+    "single_unit_behavior_output_association_journal_ABC_FINAL_FIXED.pdf": "71f03d9591bace222f77cb5998fa72af92cc94edc0418f8182e5a964d137ef72"
+  }
+}
