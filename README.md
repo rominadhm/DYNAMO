@@ -1,5 +1,10 @@
 # DYNAMO
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![CPU tests](https://github.com/rominadhm/DYNAMO/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rominadhm/DYNAMO/actions/workflows/tests.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
+[![PyTorch 2.5+](https://img.shields.io/badge/PyTorch-2.5%2B-orange)](https://pytorch.org/)
+
 **Dynamic Neural Active–Passive Multi-Output Decoder**
 
 *Mode-Conditioned Temporal Decoding of Multidimensional Limb State and Movement Direction from Primary Somatosensory Cortex*
@@ -92,3 +97,7 @@ Explore the [ablation guide](ablations/README.md), [comparator experiments](expe
 ## Citation
 
 Cite the software using [CITATION.cff](CITATION.cff). The original recordings are described by Chowdhury, Glaser, and Miller (2020), [eLife 9:e48198](https://doi.org/10.7554/eLife.48198), with data deposited in [Dryad](https://doi.org/10.5061/dryad.nk98sf7q7).
+
+## License
+
+The original DYNAMO software is licensed under the [MIT License](LICENSE). Third-party materials retain their own terms. Datasets, manuscript figures, and other research artifacts are subject to separate permissions.

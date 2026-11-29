@@ -1,6 +1,6 @@
 # Submitted results
 
-The revised DYNAMO manuscript is under consideration at NeuroImage. This guide separates the reported result sources from new training runs. Cite the software using [CITATION.cff](../CITATION.cff). The software license and distribution of saved outputs are pending author confirmation.
+The revised DYNAMO manuscript is under consideration at NeuroImage. This guide separates the reported result sources from new training runs. Cite the software using [CITATION.cff](../CITATION.cff). The [MIT License](../LICENSE) covers the original DYNAMO software. Distribution of saved outputs is subject to separate permissions.
 
 ## Result sources
 
