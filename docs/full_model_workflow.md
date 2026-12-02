@@ -25,6 +25,8 @@ The inputs use a movement-aligned 600 ms crop, 10 ms bins and 21-bin neural wind
 
 The locked catalog separates movement epochs. In Session 1 (catalog `session_id=0`), 91 of 105 Holdout epochs share a physical trial with a Development epoch in the other movement mode. Five of those pairs have overlapping 600 ms input windows. Interpret the historical scores at the movement-epoch level when citing this split. The Holdout guard applies to the refit and output directory of an individual run.
 
+Use the packaged fold manifest to retain the historical Development memberships. Regenerating the split with a different scikit-learn version can change the folds.
+
 ## Outputs and resuming
 
 - `cv/r*/` contains a selected checkpoint, scalers, configuration, history, validation predictions, metrics and completion checksums for each fold. `cv_summary.json` contains repeat-level metrics.
