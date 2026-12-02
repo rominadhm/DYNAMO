@@ -1,6 +1,6 @@
 # Full-model workflow
 
-Install DYNAMO from the [repository root](../README.md#install-and-start). For `--data-dir`, the workflow expects `trial_data_1.mat` through `trial_data_4.mat` and verifies their SHA-256 checksums. The Fixed Holdout command also requires the authorized `split_catalog.csv`.
+Install DYNAMO from the [repository root](../README.md#install-and-start) and [prepare your four MATLAB session files](DATA.md) from Dryad. The standard workflow checks their compatibility with the fixed Development entries. Fixed Holdout also requires the original full `split_catalog.csv` through an approved access route.
 
 ## Canonical model
 
@@ -26,7 +26,15 @@ python -m dynamo.workflow holdout --data-dir data --run-dir outputs/dynamo --dev
 The inputs use a movement-aligned 600 ms crop, 10 ms bins and 21-bin neural windows. Each eligible epoch contributes 40 predictions. Feature and target scalers are fitted on training observations only. Direction is scored per bin and per epoch, using majority vote with logit-based tie-breaking. Fixed Holdout evaluation also produces original-unit regression and direction tables and trial-entry bootstrap intervals.
 
 
-Use the packaged fold manifest to retain the historical Development memberships. Regenerating the split with a different scikit-learn version can change the folds.
+The packaged fold manifest fixes the Development memberships. Use the same prepared exports throughout a run. Under `input-verification/`, the runner records the validation mode and observed file fingerprints for each training or evaluation stage it starts. These fingerprints identify the inputs used.
+
+### Optional archival verification
+
+For parties with lawful access to the byte-locked originals, add `--archival` to preflight and each subsequent command for the same run. This mode checks the historical MATLAB file digests and the archived Development target digests. Use a separate run directory for archival replay.
+
+```sh
+dynamo-train preflight --data-dir data --archival
+```
 
 ## Outputs and resuming
 
@@ -38,6 +46,6 @@ Use `python -m dynamo.workflow status --run-dir outputs/dynamo` to check progres
 
 ## Validation
 
-Run `python -m unittest discover -s tests` for CPU tests of model structure, checkpoint recovery and one-time evaluation guards. Run `preflight` with the four MATLAB inputs to verify Development identities and all 25 sets of archived targets.
+Run `python -m unittest discover -s tests` for CPU tests of model structure, input validation, checkpoint recovery and one-time evaluation guards. Standard preflight checks the independently prepared inputs against the frozen Development catalog.
 
 The workflow above produces a new canonical fit. See [reported and reference performance](SUBMITTED_RESULTS.md) for the corresponding result sources and [reference inference](reference_checkpoint.md) to use the unified checkpoint.

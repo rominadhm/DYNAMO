@@ -55,6 +55,8 @@ print(result["regression"].shape, result["direction_logits"].shape)
 
 Session indices are zero-based. Mode 0 is active and mode 1 is passive. See the [checkpoint and inference guide](docs/reference_checkpoint.md) for the input contract and output units.
 
+Prepare the four session exports from the original Dryad recordings using the [MATLAB data guide](docs/DATA.md), then run `dynamo-train preflight --data-dir dynamo_data`.
+
 ## Research workflows
 
 | Task | Entry point |

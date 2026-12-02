@@ -141,6 +141,23 @@ def verify_data(data_dir):
     print("Verified four original MATLAB files.", flush=True)
 
 
+def load_run_signals(data_dir, entries, config, *, partition=science.DEV):
+    if config.get("archival_validation", True):
+        return science.load_signals(data_dir, entries, partition=partition)
+    return science.load_signals(data_dir, entries, partition=partition, check_compatibility=True)
+
+
+def record_inputs(root, data_dir, action, config):
+    folder = root / "input-verification"
+    folder.mkdir(exist_ok=True)
+    save(folder / f"{action}-{uuid.uuid4().hex}.json", {
+        "action": action,
+        "validation": "archival" if config["archival_validation"] else "compatibility",
+        "recorded_utc": datetime.now(timezone.utc).isoformat(),
+        "matlab_file_sha256": {name: sha(data_dir / name) for name in read(PROTOCOL / "matlab_sha256.json")},
+    })
+
+
 def training_arrays(train, signals):
     neural = [science.HistoricalDenseScaler().fit(np.concatenate([
               np.sqrt(np.maximum(signals[e][0],0.)) for e in train if e.session==s])) for s in range(4)]
@@ -177,7 +194,8 @@ def prepare_fold(config, by, signals, fold):
     train,val=([by[k] for k in fold[name]] for name in ("train","validation"))
     neural,target,packed=training_arrays(train,signals)
     pv=science.pack(val,signals,neural,target)
-    check_packed_validation(val,pv,target,config["cv"]["archive_reference"][tag(fold)])
+    if config.get("archival_validation", True):
+        check_packed_validation(val,pv,target,config["cv"]["archive_reference"][tag(fold)])
     return neural,target,packed,pv,val
 
 
@@ -332,7 +350,7 @@ def fit(folder, config, by, manifest, signals, stage, fold, device, environment)
     loader,_,generator=science.build_single_trial_sequence_loader(packed,science.LAGS,
                                             config["batch_size"],True,seed)
     model=build(config,packed,seed)
-    initialization = (initialization_record(model, fold, config) if cv else
+    initialization = (initialization_record(model, fold, config) if cv and config.get("archival_validation", True) else
                       dict(pytorch_version=str(torch.__version__), observed_sha256=science._state_dict_sha256(model.state_dict())))
     environment = {**environment, "initialization": initialization}
     model.to(device).eval()
@@ -412,7 +430,8 @@ def fit(folder, config, by, manifest, signals, stage, fold, device, environment)
         recovered=torch.load(folder/"best_model.pt",map_location="cpu",weights_only=True)
         model.load_state_dict(recovered["model_state_dict"],strict=True)
         pred=science.canonical(science.collect_predictions_state_conditioned(model,val_loader,device,target))
-        verify_targets(val,pred,config["cv"]["archive_reference"][tag(fold)])
+        if config.get("archival_validation", True):
+            verify_targets(val,pred,config["cv"]["archive_reference"][tag(fold)])
         verify_predictions(val, pred)
         save_arrays(folder/"predictions.npz",pred)
         save(folder/"metrics.json",dict(metrics=metrics(pred),parameters=1_591_910,
@@ -446,7 +465,8 @@ def collect_cv(root, config, by, manifest):
             pred = dict(raw)
         entries = [by[key] for key in fold["validation"]]
         verify_predictions(entries, pred)
-        verify_targets(entries, pred, config["cv"]["archive_reference"][label])
+        if config.get("archival_validation", True):
+            verify_targets(entries, pred, config["cv"]["archive_reference"][label])
         recorded = read(folder / "metrics.json")
         require(recorded["checkpoint_sha256"] == read(folder / "complete.json")["best_model.pt"],
                 f"Checkpoint link mismatch in {label}")
@@ -534,7 +554,8 @@ def evaluate_holdout(root, data_dir, catalog_path, device_choice, config, by, ma
         return read(folder / "metrics.json")
     require(not folder.exists(), "A Holdout evaluation was already started; automatic re-evaluation is refused.")
     test = load_holdout_catalog(catalog_path, config, by)
-    verify_data(data_dir)
+    if config.get("archival_validation", True):
+        verify_data(data_dir)
     neural, target = load_refit_scalers(refit / "scalers.npz", by)
     checkpoint = torch.load(refit / "best_model.pt", map_location="cpu", weights_only=True)
     require(checkpoint["signature"] == signature and checkpoint["model_config"] == config["architecture"]
@@ -546,7 +567,9 @@ def evaluate_holdout(root, data_dir, catalog_path, device_choice, config, by, ma
     save(folder / "started.json", dict(inputs=binding, timestamp_utc=datetime.now(timezone.utc).isoformat(),
                                        inference_environment=environment))
 
-    signals = science.load_signals(data_dir, test, partition=science.HOLDOUT)
+    signals = load_run_signals(data_dir, test, config, partition=science.HOLDOUT)
+    if "archival_validation" in config:
+        record_inputs(root, data_dir, "holdout", config)
     packed = science.pack(test, signals, neural, target)
     loader, _, _ = science.build_single_trial_sequence_loader(packed, science.LAGS, config["batch_size"], False)
     model = build(config, packed, config["refit"]["seed"])
@@ -602,10 +625,15 @@ def main():
     p.add_argument("--holdout-catalog", type=Path)
     p.add_argument("--confirm", default="")
     p.add_argument("--token", default="")
+    p.add_argument("--archival", action="store_true",
+                   help="Require the original MATLAB file and Development target checksums.")
     args = p.parse_args()
     if args.holdout_catalog is not None and args.action != "holdout":
         p.error("--holdout-catalog is only accepted by the holdout command")
     config, by, manifest = package()
+    config["archival_validation"] = args.archival
+    if not args.archival:
+        manifest["matlab_validation"] = "compatibility"
     root = args.run_dir.resolve()
 
     if args.action == "status":
@@ -615,11 +643,15 @@ def main():
         print(json.dumps(collect_cv(root, config, by, manifest), indent=2))
         return
     if args.action == "preflight":
-        verify_data(args.data_dir)
-        signals = science.load_signals(args.data_dir, list(by.values()))
-        for fold in config["cv"]["folds"]:
-            prepare_fold(config, by, signals, fold)
-        print("Verified Development data, 25 historical folds, seeds, and archived targets.")
+        if args.archival:
+            verify_data(args.data_dir)
+        signals = load_run_signals(args.data_dir, list(by.values()), config)
+        if args.archival:
+            for fold in config["cv"]["folds"]:
+                prepare_fold(config, by, signals, fold)
+            print("Verified Development data, 25 historical folds, seeds, and archived targets.")
+        else:
+            print(f"Validated {len(signals)} Development entries against the locked catalog and 25 frozen folds.")
         return
     if args.action == "unlock":
         lock = root / ".writer"
@@ -651,9 +683,11 @@ def main():
             save(root / "cv_summary.json", collect_cv(root, config, by, manifest))
             return
 
-        verify_data(args.data_dir)
+        if args.archival:
+            verify_data(args.data_dir)
         device, environment = execution(args.device)
-        signals = science.load_signals(args.data_dir, list(by.values()))
+        signals = load_run_signals(args.data_dir, list(by.values()), config)
+        record_inputs(root, args.data_dir, args.action, config)
         if args.action == "refit":
             fit(root / "refit", config, by, manifest, signals, "refit", None, device, environment)
         else:

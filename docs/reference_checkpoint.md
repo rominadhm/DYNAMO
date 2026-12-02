@@ -1,6 +1,25 @@
 # Reference checkpoint and inference
 
-The reference file is `DYNAMO_F9_multitask.pt`. Obtain an authorized copy through the project maintainers. It contains both output heads, four input scalers, the 17-output target scaler, the architecture configuration and the training provenance. The SHA-256 is `8b77303652c537fd500df2538bdb01296931982ed93faaaa545c9b640ad5c196`.
+The reference file is `DYNAMO_F9_multitask.pt`. This workflow requires an authorized copy of the checkpoint. It contains both output heads, four input scalers, the 17-output target scaler, the architecture configuration and the training provenance. The SHA-256 is `8b77303652c537fd500df2538bdb01296931982ed93faaaa545c9b640ad5c196`.
+
+## Extract a crop in MATLAB
+
+After [preparing your session files](DATA.md), select a one-based row from the exported session struct. Use an epoch of the original recording with at least 60 10 ms bins from its movement onset. Keep the columns in the saved `S1_unit_guide` order, which must match the reference model’s training order for the selected session.
+
+```matlab
+session = 1;
+trial_row = 1;
+loaded = load(fullfile('dynamo_data', sprintf('trial_data_%d.mat', session)), 'trial_data');
+trial = loaded.trial_data(trial_row);
+first_bin = trial.idx_movement_on;
+assert(isfinite(first_bin) && first_bin == fix(first_bin) && first_bin >= 1);
+assert(abs(trial.bin_size - 0.01) <= 1e-8);
+assert(first_bin + 59 <= size(trial.S1_spikes, 1));
+spike_counts = trial.S1_spikes(first_bin:first_bin + 59, :);
+movement_mode = double(trial.ctrHoldBump);
+session_index = session - 1;
+save('dynamo_inference_input.mat', 'spike_counts', 'movement_mode', 'session_index', '-v7');
+```
 
 ## Decode a movement epoch
 
@@ -8,10 +27,13 @@ Install the package with `python -m pip install .`. Pass a two-dimensional array
 
 ```python
 import numpy as np
+from scipy.io import loadmat
 from dynamo.inference import load_reference
 
 model = load_reference("private/DYNAMO_F9_multitask.pt", device="cpu")
-prediction = model.predict(np.load("private/session1_counts.npy"), session=0, mode=0)
+inputs = loadmat("dynamo_inference_input.mat")
+prediction = model.predict(inputs["spike_counts"], session=int(inputs["session_index"].item()),
+                           mode=int(inputs["movement_mode"].item()))
 direction_by_bin = np.asarray(prediction["direction_classes"])[prediction["direction_logits"].argmax(axis=1)]
 ```
 

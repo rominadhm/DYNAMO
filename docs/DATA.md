@@ -1,6 +1,6 @@
 # Data for DYNAMO
 
-The original neural and behavioral recordings are available via [Dryad](https://doi.org/10.5061/dryad.nk98sf7q7). Cite Chowdhury RH, Glaser JI, and Miller LE (2020), *Area 2 of primary somatosensory cortex encodes kinematics of the whole arm*, [eLife 9:e48198](https://doi.org/10.7554/eLife.48198). The Dryad record supplies the upstream data and notes. Its [CC0 terms](https://datadryad.org/terms) apply to deposited data. DYNAMO's exact MATLAB exports are separate artifacts.
+Download the original recordings from [Dryad](https://doi.org/10.5061/dryad.nk98sf7q7) and prepare your own session files using the upstream MATLAB code. The author’s prepared session files are unavailable for redistribution. Cite Chowdhury RH, Glaser JI, and Miller LE (2020), *Area 2 of primary somatosensory cortex encodes kinematics of the whole arm*, [eLife 9:e48198](https://doi.org/10.7554/eLife.48198).
 
 ## Upstream analysis
 
@@ -14,7 +14,7 @@ git -C s1-kinematics checkout efedb43b330c2fd51133bc291de2f4b343b589c2
 git -C s1-kinematics submodule update --init --recursive
 ```
 
-In MATLAB, change to the `s1-kinematics` directory and run `addpath(genpath(fullfile(pwd, 'lib')))`. Open [`actpas_analysis.m`](https://github.com/raeedcho/s1-kinematics/blob/efedb43b330c2fd51133bc291de2f4b343b589c2/actpas_analysis.m). Set `dataroot` in the active platform branch to the unpacked directory that contains `reaching_experiments/`. Run **Set up meta info** and **Loop through trial data files to clean them up**, ending immediately before **Plot trial info (hand speed and example rasters)**. The preprocessing reads `reaching_experiments/*COactpas*.mat` and creates `trial_data_cell`, with one trial struct array per session. Keep the script's preprocessing parameters, file order, trial order, and unit order.
+In MATLAB, change to the `s1-kinematics` directory and run `addpath(genpath(fullfile(pwd, 'lib')))`. Open [`actpas_analysis.m`](https://github.com/raeedcho/s1-kinematics/blob/efedb43b330c2fd51133bc291de2f4b343b589c2/actpas_analysis.m). Set `dataroot` in the active platform branch to the unpacked directory that contains `reaching_experiments/`. In the MATLAB Editor, select from **Set up meta info** through the closing `end` of **Loop through trial data files to clean them up**, immediately before **Plot trial info (hand speed and example rasters)**, then use **Evaluate Selection**. The preprocessing reads `reaching_experiments/*COactpas*.mat` and creates `trial_data_cell`, with one trial struct array per session. Keep the script's preprocessing parameters, file order, trial order, and unit order.
 
 ## Export the four session files
 
@@ -51,15 +51,17 @@ The file suffix is the one-based index in the upstream `trial_data_cell`. The ta
 | `trial_data_3.mat` | H, 2017-12-04 | 65 | 2 |
 | `trial_data_4.mat` | H, 2017-12-07 | 56 | 3 |
 
-Preserve the struct fields and their values, including `S1_spikes`, `trialID`, `ctrHoldBump`, `tgtDir` or `bumpDir`, `idx_movement_on`, `bin_size`, `pos`, `joint_ang`, `force`, and `vel`. DYNAMO handles the 60-bin movement-aligned crop, 21-bin windows and training-partition scalers after loading.
+Preserve the struct fields and their values, including `monkey`, `date_time`, `S1_unit_guide`, `S1_spikes`, `trialID`, `ctrHoldBump`, `tgtDir` or `bumpDir`, `idx_movement_on`, `bin_size`, `pos`, `joint_ang`, `force`, and `vel`. DYNAMO handles the 60-bin movement-aligned crop, 21-bin windows and training-partition scalers after loading.
 
-## Verify the locked study inputs
+## Validate your exports
 
-The export above specifies the loader-compatible layout. Fresh MATLAB saves can differ at the byte level, for example in the MAT-file header timestamp. The locked workflow checks against [the reference SHA-256 values](../src/dynamo/protocol/matlab_sha256.json). For a checksum-locked replay, obtain the exact reference exports from the project maintainers if your files do not match. Request the complete `split_catalog.csv` if you are authorized to evaluate Fixed Holdout. See [the training workflow](full_model_workflow.md) for the locked Development and Holdout protocol.
+Point preflight at the directory containing the four session files.
 
 ```sh
-python -m dynamo.workflow preflight --data-dir data
+dynamo-train preflight --data-dir dynamo_data
 ```
 
-Preflight verifies all four file checksums, the 25 historical Development folds, and saved targets. The [artifact role map](artifacts.example.json) lists paths for separately obtained model outputs and analyses.
+Preflight checks the recording order and neural widths, a consistent unit guide within each recording, and the trial IDs, movement modes and direction labels at the frozen Development row positions. It checks the movement-onset crop, 10 ms temporal resolution and the shape and finiteness of the model inputs and behavioral targets. Pass the same files to the [training workflow](full_model_workflow.md). Fixed Holdout additionally requires the original full split catalog through an approved access route.
+
+The standard workflow accepts independently saved files that pass these checks. Exact archival comparison is an optional `--archival` mode for parties who already have lawful access to the exact historical inputs. The compatibility checks do not establish numerical equivalence with the archived study data.
 

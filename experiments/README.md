@@ -1,6 +1,6 @@
 # Comparator experiments
 
-Run commands from the repository root. Install the package and its analysis dependencies from the source checkout with `python -m pip install -e ".[figures]"`. Request the listed study inputs through the project maintainers. Store original inputs in an ignored directory and write any new outputs under `outputs/`.
+Run commands from the repository root. Install the package and its analysis dependencies from the source checkout with `python -m pip install -e ".[figures]"`. [Prepare your own MATLAB files](../docs/DATA.md) from Dryad. The historical comparison runners also require the listed study archives where applicable. Use those archives only if you already have authorized access. Store inputs in an ignored directory and write new outputs under `outputs/`.
 
 | Experiment | Entry point | Inputs |
 |---|---|---|
@@ -18,7 +18,7 @@ python -m experiments.mlp.DYNAMO_MLP_Historical_CV --archive private/archives/hi
 python -m experiments.mlp.DYNAMO_MLP_Historical_CV --archive private/archives/historical_development.zip --mat-data data --split-catalog private/split_catalog.csv --output-dir outputs/mlp
 ```
 
-The PLS and logistic baseline runner takes the authorized combined four-session input. This historical command includes its own final evaluation, so run it only under an appropriate evaluation protocol.
+The PLS and logistic baseline runner takes a combined MATLAB file with `trial_data_cell` as its top-level variable. Save this variable from the upstream preprocessing workspace in a SciPy-readable MAT format such as `-v7`. This historical command includes its own final evaluation, so run it only under an appropriate evaluation protocol.
 
 ```sh
 python -m experiments.pls_logistic.PLS_Baselines_5x5_GlobalCV_FullDevelopmentRefit_Test_V1 --data private/trial_data_cell.mat --out outputs/pls_logistic

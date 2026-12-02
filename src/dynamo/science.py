@@ -16,6 +16,7 @@ from torch.nn import functional as F
 from torch.utils.data import Dataset, DataLoader
 
 WIDTHS = (29, 23, 65, 56)
+RECORDINGS = (("C", "2017/9/12"), ("C", "2017/9/13"), ("H", "2017/12/4"), ("H", "2017/12/7"))
 DEV = "development_train"
 HOLDOUT = "fixed_holdout_test"
 CROP_BINS = 60
@@ -137,31 +138,61 @@ class MatStream:
             raise ValueError("Unsupported numeric MATLAB field type")
         return np.frombuffer(raw, dtype=self.NUMERIC[kind]).reshape(dims, order="F")
 
-    def session(self, selected, read_to_end):
-        flags, dims, _, fields, end = self.matrix()
+    def character_matrix(self):
+        flags, dims, _, _, end = self.matrix()
+        kind, data = self.element()
+        self.skip_to(end)
+        encodings = {2: "latin-1", 4: "utf-16-le", 16: "utf-8", 17: "utf-16-le", 18: "utf-32-le"}
+        if flags & 255 != 4 or len(dims) != 2 or dims[0] != 1 or kind not in encodings:
+            raise ValueError("Expected a MATLAB character row for recording identity")
+        return data.decode(encodings[kind])
+
+    def session(self, selected, read_to_end, *, compatibility_session=None):
+        flags, dims, name, fields, end = self.matrix()
         if flags & 255 != 2 or not selected or max(selected) >= int(np.prod(dims)):
             raise ValueError("Expected a MATLAB trial struct with the catalog rows")
+        check_identity = compatibility_session is not None
+        if check_identity and (name != "trial_data" or len(dims) != 2 or dims[0] != 1):
+            raise ValueError("Expected one trial_data struct row per MATLAB session file")
+        identity_fields = {"monkey", "date_time", "S1_unit_guide"} if check_identity else set()
+        unit_guide = None
         signals = {}
-        for row in range(max(selected) + 1):
-            if row not in selected:
-                for _ in fields:
-                    _, _, _, field_end = self.tag()
-                    self.skip_to(field_end)
-                continue
-            entry = selected[row]
-            required = {"S1_spikes", "idx_movement_on", "bin_size", "trialID",
-                        "ctrHoldBump", "tgtDir" if entry.mode == 0 else "bumpDir",
-                        *GROUPS}
+        for row in range(dims[1] if check_identity else max(selected) + 1):
+            entry = selected.get(row)
+            required = set(identity_fields)
+            if entry is not None:
+                required.update(("S1_spikes", "idx_movement_on", "bin_size", "trialID",
+                                 "ctrHoldBump", "tgtDir" if entry.mode == 0 else "bumpDir", *GROUPS))
             raw = {}
             for field in fields:
-                if field in required:
+                if check_identity and field in ("monkey", "date_time"):
+                    raw[field] = self.character_matrix()
+                elif field in required:
                     raw[field] = self.numeric_matrix()
                 else:
                     _, _, _, field_end = self.tag()
                     self.skip_to(field_end)
             if required.difference(raw):
                 raise ValueError(f"Missing data fields: {sorted(required.difference(raw))}")
-            signals[entry] = crop_trial(entry, raw)
+            if check_identity:
+                monkey, date = RECORDINGS[compatibility_session]
+                if raw["monkey"].strip().upper() != monkey or raw["date_time"].strip().split(" ", 1)[0] != date:
+                    raise ValueError(f"Unexpected recording identity for session {compatibility_session + 1}, row {row + 1}")
+                guide = raw["S1_unit_guide"]
+                width = WIDTHS[compatibility_session]
+                if (guide.ndim != 2 or guide.shape != (width, 2) or not np.isfinite(guide).all()
+                        or len(np.unique(guide, axis=0)) != width):
+                    raise ValueError(f"Invalid neural unit guide for session {compatibility_session + 1}, row {row + 1}")
+                if unit_guide is not None and not np.array_equal(unit_guide, guide):
+                    raise ValueError(f"Neural unit order changes within session {compatibility_session + 1}, row {row + 1}")
+                unit_guide = guide
+            if entry is not None:
+                signals[entry] = crop_trial(entry, raw)
+                if check_identity:
+                    onset = float(raw["idx_movement_on"].item())
+                    if (raw["trialID"].item() != entry.trial or raw["ctrHoldBump"].item() != entry.mode
+                            or not onset.is_integer() or (signals[entry][0] < 0).any()):
+                        raise ValueError(f"Invalid trial identity, movement onset or spike counts: {entry.group_key}")
         if read_to_end:
             self.skip_to(end)
         return signals
@@ -197,7 +228,7 @@ def crop_trial(entry, fields):
     return x, y
 
 
-def load_signals(path, selected, *, partition=DEV):
+def load_signals(path, selected, *, partition=DEV, check_compatibility=False):
     if partition not in (DEV, HOLDOUT) or not selected or any(entry.split != partition for entry in selected):
         raise ValueError("The selection must belong to one explicit partition")
     by_session = [{e.row: e for e in selected if e.session == session}
@@ -208,8 +239,11 @@ def load_signals(path, selected, *, partition=DEV):
     if path.is_dir():
         for session, rows in enumerate(by_session):
             with (path / f"trial_data_{session + 1}.mat").open("rb") as stream:
-                signals.update(MatStream(stream).session(rows, read_to_end=False))
+                signals.update(MatStream(stream).session(
+                    rows, read_to_end=False, compatibility_session=session if check_compatibility else None))
     else:
+        if check_compatibility:
+            raise ValueError("Expected a directory containing the four MATLAB session files")
         with path.open("rb") as stream:
             reader = MatStream(stream)
             flags, dims, name, _, _ = reader.matrix()

@@ -26,6 +26,8 @@ The comparison checks 125 historical and 100 component fits against their split 
 
 ## Train Development variants
 
+Start with your [locally prepared MATLAB files](../docs/DATA.md). Some historical commands verify archived inputs or use saved reference metrics. Their required inputs are listed below.
+
 The [F-series configuration reference](historical_f_series/configurations.json) lists the block specifications, recurrent widths, mode conditioning and loss settings. The trainer checks these settings and the locked folds before fitting. Use scikit-learn 1.6.1 when regenerating F-series fold memberships. For component ablations, the [runner](component_a_series/run_component_ablation.py) constructs A1–A4 from its [recorded full-model configuration](component_a_series/archived_F4_config.json). Use `--mode smoke` for the first Development fold across A1–A4, or `--mode full` for all locked folds. Treat new architecture definitions as separate experiments with their own run directory and provenance.
 
 ```sh
