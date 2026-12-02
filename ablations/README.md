@@ -1,6 +1,6 @@
 # Development ablations
 
-| Figure 9 label | Experiment identifier | Description |
+| Display label | Experiment identifier | Description |
 |---|---|---|
 | F1 | F1 | One CNN block |
 | F2 | F2 | Two CNN blocks |
@@ -14,7 +14,7 @@
 
 The display mapping is defined in [mapping.py](mapping.py). The full-model command independently uses the direction-dropout 0.25 protocol in [src/dynamo](../src/dynamo/). Historical F-series predictions use their archived settings.
 
-## Compare saved results
+## Optional comparison of saved Development results
 
 Supply the historical Development archive and the four component artifacts using the [role map](../docs/artifacts.example.json).
 
@@ -25,6 +25,8 @@ python -m ablations.evaluate --artifact-map private/artifacts.json --out outputs
 The comparison checks 125 historical and 100 component fits against their split identities, settings, and saved prediction hashes. It pools out-of-fold predictions across the five validation folds within each repeat, then reports repeat scores and fit provenance.
 
 ## Train Development variants
+
+The [F-series configuration reference](historical_f_series/configurations.json) lists the block specifications, recurrent widths, mode conditioning and loss settings. The trainer checks these settings and the locked folds before fitting. Use scikit-learn 1.6.1 when regenerating F-series fold memberships. For component ablations, the [runner](component_a_series/run_component_ablation.py) constructs A1–A4 from its [recorded full-model configuration](component_a_series/archived_F4_config.json). Use `--mode smoke` for the first Development fold across A1–A4, or `--mode full` for all locked folds. Treat new architecture definitions as separate experiments with their own run directory and provenance.
 
 ```sh
 python -m ablations.historical_f_series.train --data data --out outputs/historical_f_series

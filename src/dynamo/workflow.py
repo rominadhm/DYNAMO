@@ -490,20 +490,24 @@ def load_holdout_catalog(path, config, development):
 
 def load_refit_scalers(path, development):
     with np.load(path, allow_pickle=False) as archive:
-        def restore(name, width, entries):
-            scaler = science.HistoricalDenseScaler()
-            for key in ("mean", "scale", "var", "n_samples_seen", "n_features_in"):
-                setattr(scaler, key + "_", archive[f"{name}_{key}"])
-            require(scaler.mean_.shape == scaler.scale_.shape == scaler.var_.shape == (width,)
-                    and np.isfinite(scaler.mean_).all() and np.isfinite(scaler.scale_).all()
-                    and (scaler.scale_ > 0).all() and int(scaler.n_features_in_) == width
-                    and int(scaler.n_samples_seen_) == entries * science.CROP_BINS,
-                    f"Invalid saved full-Development scaler: {name}")
-            return scaler
+        return restore_refit_scalers(archive, development)
 
-        neural = [restore(f"x{s}", width, sum(e.session == s for e in development.values()))
-                  for s, width in enumerate(science.WIDTHS)]
-        target = restore("y", 17, len(development))
+
+def restore_refit_scalers(archive, development):
+    def restore(name, width, entries):
+        scaler = science.HistoricalDenseScaler()
+        for key in ("mean", "scale", "var", "n_samples_seen", "n_features_in"):
+            setattr(scaler, key + "_", archive[f"{name}_{key}"])
+        require(scaler.mean_.shape == scaler.scale_.shape == scaler.var_.shape == (width,)
+                and np.isfinite(scaler.mean_).all() and np.isfinite(scaler.scale_).all()
+                and (scaler.scale_ > 0).all() and int(scaler.n_features_in_) == width
+                and int(scaler.n_samples_seen_) == entries * science.CROP_BINS,
+                f"Invalid saved full-Development scaler: {name}")
+        return scaler
+
+    neural = [restore(f"x{s}", width, sum(e.session == s for e in development.values()))
+              for s, width in enumerate(science.WIDTHS)]
+    target = restore("y", 17, len(development))
     return neural, target
 
 

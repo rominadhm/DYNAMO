@@ -1,103 +1,73 @@
 # DYNAMO
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![CPU tests](https://github.com/rominadhm/DYNAMO/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rominadhm/DYNAMO/actions/workflows/tests.yml)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
-[![PyTorch 2.5+](https://img.shields.io/badge/PyTorch-2.5%2B-orange)](https://pytorch.org/)
-
 **Dynamic Neural Active–Passive Multi-Output Decoder**
 
-*Mode-Conditioned Temporal Decoding of Multidimensional Limb State and Movement Direction from Primary Somatosensory Cortex*
+DYNAMO reconstructs upper-limb behavior and predicts movement direction from spiking activity in area 2 of primary somatosensory cortex. Active and passive movement provide different sensory contexts. DYNAMO combines adapted neural activity with the recorded movement mode and uses that mode to route the regression prediction.
 
-DYNAMO is a session-adaptive, movement-aware temporal framework for decoding multidimensional upper-limb state and movement direction from spiking activity in area 2 of the primary somatosensory cortex (S1).
+## Model
 
-## Overview
+Session-specific adapters map four neural populations into a common feature space. Two temporal convolution blocks encode 21-bin neural windows. A unidirectional 128-unit trial LSTM integrates information across the 40 prediction times of each movement-aligned crop. A movement-mode embedding conditions mode-gated regression experts, which predict 17 outputs covering handle position, joint angles, interaction forces and moments, and handle velocity. The direction head uses detached local features and a shared session embedding to produce logits for 0°, 90°, 180°, and 270°. The full F9 model has 1,591,910 parameters and produces both outputs from one checkpoint.
 
-- **Multidimensional reconstruction:** 17 continuous outputs covering handle position, joint angles, interaction forces and moments, and handle velocity.
-- **Movement direction:** four-class classification from detached features, with a recording-session embedding shared by both objectives.
-- **Session adaptation:** session-specific neural adapters accommodate heterogeneous recorded neural populations.
-- **Movement context:** active/passive embeddings and deterministic mode-gated regression experts.
-- **Temporal modeling:** two 1D convolutional blocks and a unidirectional 128-unit trial LSTM.
+```mermaid
+flowchart LR
+    A["10 ms spike counts"] --> B["Session-specific adapters"]
+    B --> W["Mode-conditioned neural windows"]
+    M["Recorded active/passive mode"] --> W
+    W --> C["Temporal CNN"]
+    C --> D["Trial LSTM"]
+    D --> E["Mode-conditioned regression experts"]
+    M --> E
+    E --> F["17 behavioral outputs"]
+    W -->|"Detached features"| G["Direction head"]
+    S["Shared session embedding"] --> E
+    S --> G
+    G --> H["Four movement directions"]
+```
 
-The canonical model uses direction-head dropout of 0.25.
+## Performance
 
-## Reported performance
+| Result source | Mode-balanced regression R² | Pooled regression R² | Trial-entry direction accuracy |
+|---|---:|---:|---:|
+| NeuroImage manuscript, reported results | 0.7962 | 0.8653 | 95.93% (259/270) |
+| Unified F9 reference checkpoint, retrained | 0.8002 | 0.8688 | 97.41% (263/270) |
 
-The submitted study reports the following fixed Holdout results across 270 trial entries:
+Both rows use the same fixed set of 270 movement-epoch entries. The reference row comes from one new full-Development refit using seed 8043, 38 epochs, and direction-head dropout 0.25. The manuscript row records the original reported figures. These measurements describe performance on the fixed movement-epoch partition. See [evaluation and provenance](docs/SUBMITTED_RESULTS.md).
 
-| Metric | Result |
-|---|---:|
-| Mode-balanced regression R² | 0.7962 |
-| Pooled regression R² | 0.8653 |
-| Trial-level direction accuracy | 95.93% |
+## Install and start
 
-The reported regression and direction scores come from separate archived full-Development refits evaluated on the same Holdout entries. The manuscript is under consideration at NeuroImage. See the [submitted results guide](docs/SUBMITTED_RESULTS.md) for the evaluation workflows.
-
-## Installation
-
-Use Python 3.11 or later. From the repository root:
+From an authorized checkout, use Python 3.11 or later and install a PyTorch build suitable for your CPU or GPU.
 
 ```sh
-python -m pip install -e '.[figures]'
-python -m unittest discover -s tests -v
-```
-
-## Data Preprocessing Requirements
-
-The original neural and behavioral recordings are available through the [Dryad dataset](https://doi.org/10.5061/dryad.nk98sf7q7).
-
-Before preparing the input data, clone the original S1 kinematics repository, including its submodules.
-
-```bash
-git clone --recurse-submodules https://github.com/raeedcho/s1-kinematics.git
-```
-
-Add the `lib/` directory and all its subdirectories to the MATLAB path.
-
-```matlab
-addpath(genpath('s1-kinematics/lib'));
-```
-
-Follow the original preprocessing workflow in [`actpas_analysis.m`](https://github.com/raeedcho/s1-kinematics/blob/master/actpas_analysis.m).
-
-DYNAMO uses four prepared MATLAB session exports. See [`docs/DATA.md`](docs/DATA.md) for the expected input format and validation requirements.
-
-## Training and evaluation
-
-Verify the inputs before training.
-
-```sh
-dynamo-train preflight --data-dir data
+python -m pip install .
 dynamo-train --help
 ```
 
-Run Development cross-validation and the full-Development refit using the same output directory.
+With the authorized reference checkpoint and a movement-aligned spike-count crop:
 
-```sh
-dynamo-train cv --data-dir data --run-dir outputs/dynamo --device cuda
-dynamo-train refit --data-dir data --run-dir outputs/dynamo --device cuda
+```python
+import numpy as np
+from dynamo.inference import load_reference
+
+decoder = load_reference("private/DYNAMO_F9_multitask.pt")
+result = decoder.predict(np.load("private/session1_counts.npy"), session=0, mode=0)
+print(result["regression"].shape, result["direction_logits"].shape)
 ```
 
-[Fixed Holdout evaluation](docs/full_model_workflow.md#experimental-workflow) is a separate command that requires the original split catalog. The [reproducibility guide](docs/reproducibility_v21.md) lists the external inputs for comparisons and figures.
+Session indices are zero-based. Mode 0 is active and mode 1 is passive. See the [checkpoint and inference guide](docs/reference_checkpoint.md) for the input contract and output units.
 
-## Repository structure
+## Research workflows
 
-| Directory | Purpose |
+| Task | Entry point |
 |---|---|
-| `src/dynamo/` | Canonical model, preprocessing, training and evaluation |
-| `ablations/` | Architectural and component ablations |
-| `experiments/` | Classical and neural baselines, specialist models and movement-mode inference |
-| `analysis/` | Metrics, statistical comparisons and figure workflows |
-| `notebooks/` | Paper figure notebook |
-| `docs/` | Data, model and experimental workflows |
-| `tests/` | CPU tests |
+| Acquire the original recordings and prepare MATLAB inputs | [Data preparation](docs/DATA.md) |
+| Verify locked inputs and train a fresh model | [Training and evaluation](docs/full_model_workflow.md) |
+| Load the reference model, decode a crop, and calculate metrics | [Reference model](docs/reference_checkpoint.md) |
+| Follow an interactive walkthrough | [Colab notebooks](notebooks/README.md) |
+| Run classical and neural comparison models | [Baselines](experiments/README.md) |
+| Configure architectural and component variants | [Ablations](ablations/README.md) |
 
-Explore the [ablation guide](ablations/README.md), [comparator experiments](experiments/README.md) and [figure notebook instructions](notebooks/README.md) for experiment-specific commands.
+The core package lives in `src/dynamo/`. The `experiments/`, `ablations/`, and `analysis/` directories contain research entry points for use from a source checkout. Run `python -m unittest discover -s tests -v` from the repository root.
 
-## Citation
+## Citation and license
 
-Cite the software using [CITATION.cff](CITATION.cff). The original recordings are described by Chowdhury, Glaser, and Miller (2020), [eLife 9:e48198](https://doi.org/10.7554/eLife.48198), with data deposited in [Dryad](https://doi.org/10.5061/dryad.nk98sf7q7).
-
-## License
-
-The original DYNAMO software is licensed under the [MIT License](LICENSE). Third-party materials retain their own terms. Datasets, manuscript figures, and other research artifacts are subject to separate permissions.
+Cite DYNAMO using [CITATION.cff](CITATION.cff). Cite the source recordings as Chowdhury, Glaser, and Miller (2020), [eLife 9:e48198](https://doi.org/10.7554/eLife.48198). DYNAMO software is licensed under the [MIT License](LICENSE). Data and research artifacts have separate access and reuse terms.
