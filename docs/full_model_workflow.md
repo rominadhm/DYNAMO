@@ -23,6 +23,8 @@ python -m dynamo.workflow holdout --data-dir data --run-dir outputs/dynamo --dev
 
 The inputs use a movement-aligned 600 ms crop, 10 ms bins and 21-bin neural windows. Each eligible epoch contributes 40 predictions. Feature and target scalers are fitted on training observations only. Direction is scored per bin and per epoch, using majority vote with logit-based tie-breaking. Fixed Holdout evaluation also produces original-unit regression and direction tables and trial-entry bootstrap intervals.
 
+The locked catalog separates movement epochs. In Session 1 (catalog `session_id=0`), 91 of 105 Holdout epochs share a physical trial with a Development epoch in the other movement mode. Five of those pairs have overlapping 600 ms input windows. Interpret the historical scores at the movement-epoch level when citing this split. The Holdout guard applies to the refit and output directory of an individual run.
+
 ## Outputs and resuming
 
 - `cv/r*/` contains a selected checkpoint, scalers, configuration, history, validation predictions, metrics and completion checksums for each fold. `cv_summary.json` contains repeat-level metrics.
@@ -35,4 +37,4 @@ Use `python -m dynamo.workflow status --run-dir outputs/dynamo` to check progres
 
 Run `python -m unittest discover -s tests` for CPU tests of model structure, checkpoint recovery and one-time evaluation guards. Run `preflight` with the four MATLAB inputs to verify Development identities and all 25 sets of archived targets.
 
-For recovery of submitted metrics from saved predictions, see the [submitted results guide](SUBMITTED_RESULTS.md).
+The workflow above produces a new canonical fit. Recovery of the submitted headline metrics uses two specific archived refits, as described in the [submitted results guide](SUBMITTED_RESULTS.md).

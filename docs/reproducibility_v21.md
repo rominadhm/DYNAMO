@@ -34,6 +34,8 @@ python -m analysis.posthoc --f4-zip private/archives/holdout_regression.zip --di
 
 For the submitted Table 3 post-hoc workflow, supply all three manifest roles. Pass `holdout_regression` to `--f4-zip`, `holdout_direction` to `--direction-zip`, and the checksum-verified inner `final_refit_and_test.zip` from `linear_baselines` to `--baseline-zip`. Within the same run, paired regression contrasts use the original regression predictions and direction comparisons use the final D025/PW100 predictions. The separate historical replay omits both `--direction-zip` and `--direction-npz` and uses the original refit's direction predictions. The paired summary CSV includes 16 unique metrics per baseline, including the eight active/passive group-specific contrasts.
 
+Use `analysis.recover_development --table 4` to recover Table 4 with the historical Development and three comparator roles. Use `--table 5` for the Table 5 classifier results with the two movement-mode roles. The default `--table both` requires all six roles. Paired Table 5 routing has its [own recovery command](SUBMITTED_RESULTS.md#table-5-paired-routing).
+
 For Figure 10, see the [font setup and preview option](../notebooks/README.md#figure-10-typography).
 
 Table 1 regression intervals use 2,000 trial-entry bootstrap draws with seed 18043. Each mode is resampled separately and all 40 time points for a selected entry stay together. The archived post-hoc direction workflow uses 10,000 trial-entry draws with seed 20260804. The submitted direction interval endpoints remain the manuscript reference.

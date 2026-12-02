@@ -96,16 +96,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact-map", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--table", choices=("4", "5", "both"), default="both",
+                        help="Recover Table 4, Table 5, or both (default).")
     args = parser.parse_args()
     roles = read_artifact_paths(args.artifact_map)
-    required = {"historical_development", "movement_mode_inputs", "movement_mode_results", *(row[1] for row in SPECIFICATIONS)}
+    table4 = args.table in ("4", "both")
+    table5 = args.table in ("5", "both")
+    required = set()
+    if table4:
+        required.update(("historical_development", *(row[1] for row in SPECIFICATIONS)))
+    if table5:
+        required.update(("movement_mode_inputs", "movement_mode_results"))
     missing = sorted(name for name in required if name not in roles or not roles[name].exists())
     if missing:
         parser.error("Missing artifact roles: " + ", ".join(missing))
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    recover_table4(roles, args.output_dir)
-    recover_table5(roles, args.output_dir)
-    print("Tables 4 and 5 recovered from saved Development predictions.")
+    if table4:
+        recover_table4(roles, args.output_dir)
+    if table5:
+        recover_table5(roles, args.output_dir)
+    result = "Tables 4 and 5" if args.table == "both" else f"Table {args.table}"
+    print(f"{result} recovered from saved Development predictions.")
 
 
 if __name__ == "__main__":

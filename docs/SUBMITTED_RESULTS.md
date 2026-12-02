@@ -16,6 +16,8 @@ The revised DYNAMO manuscript is under consideration at NeuroImage. This guide s
 
 The published-data source and expected inputs are in the [data guide](DATA.md). The [archived analysis workflow](reproducibility_v21.md) provides commands for Tables 1–4 and Figures 1–10. Treat the exact submitted PDF files as the authority for presentation. Older regenerated panels can differ in layout even when they use the same predictions.
 
+For Holdout recovery, the original F4 regression refit in `F4_RESULTS_TESTt.zip` used direction dropout 0.40. The reported direction refit is `dir_test.zip` → `result2.zip`, with direction dropout 0.25, passive direction weight 1.00, and direction loss coefficient 0.02. Identify it by the [result manifest](result_manifest_v21.json) and the internal configuration. The adjacent `results.zip` used passive direction weight 1.50. Both submitted sources have the same locked 270 entry identities. These archive records establish which results were reported. The rationale and information available when the direction variant was selected require separate historical evidence.
+
 ## Table 5 paired routing
 
 The four reconstruction rows were computed on Development, pooling all five validation folds within each repeat. Mode-specific scores use the recorded mode labels to select evaluations. The three classifier inputs are saved mean-feature logistic, temporal logistic, and temporal CNN predictions. The submitted temporal CNN mode accuracy is 96.66%, with mode-balanced reconstruction R² of 0.6693 compared with 0.7695 for oracle context. These checkpoints are separate from the historical F9 checkpoints used for Figure 9 and from the full-Development refits used for Fixed Holdout.
@@ -38,5 +40,5 @@ With an author-supplied `DYNAMO_REVISED.zip` in `private/`, use:
 python -m analysis.figure_assets --submitted-archive private/DYNAMO_REVISED.zip --output-dir outputs/submitted_figures
 ```
 
-This reads and verifies just the ten figure members using the submitted checksums in the [result manifest](result_manifest_v21.json). A figure-only ZIP with the same assets under `figures/` is also supported. The [Figure 10 notebook notes](../notebooks/README.md) describe the font required for regeneration.
+This reads and verifies the ten figure PDFs using the submitted checksums in the [result manifest](result_manifest_v21.json). The submission can contain the original asset names in `DYNAMO_LaTeX_Source/` or the numbered PDFs `fig1.pdf` through `fig10.pdf` inside `DYNAMO_REVISED/LaTeX_Source.zip`. A figure-only ZIP with the original asset names under `figures/` is also supported. The [Figure 10 notebook notes](../notebooks/README.md) describe the font required for regeneration.
 
