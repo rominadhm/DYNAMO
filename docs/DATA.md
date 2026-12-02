@@ -14,21 +14,48 @@ git -C s1-kinematics checkout efedb43b330c2fd51133bc291de2f4b343b589c2
 git -C s1-kinematics submodule update --init --recursive
 ```
 
-In MATLAB, change to the `s1-kinematics` directory and run `addpath(genpath(fullfile(pwd, 'lib')))`. Set the data path in [`actpas_analysis.m`](https://github.com/raeedcho/s1-kinematics/blob/efedb43b330c2fd51133bc291de2f4b343b589c2/actpas_analysis.m) to the unpacked recording directory. The script processes `reaching_experiments/*COactpas*.mat`. It smooths markers and computes derivatives, filters trials and units, detects movement onset separately by mode, and stores processed sessions in the MATLAB variable `trial_data_cell`. Use the author-authorized exports below for the checksum-locked DYNAMO protocol. This upstream script produces the in-memory study inputs for its own analysis. Identical serialization of the four DYNAMO files requires the author-provided copies.
+In MATLAB, change to the `s1-kinematics` directory and run `addpath(genpath(fullfile(pwd, 'lib')))`. Open [`actpas_analysis.m`](https://github.com/raeedcho/s1-kinematics/blob/efedb43b330c2fd51133bc291de2f4b343b589c2/actpas_analysis.m). Set `dataroot` in the active platform branch to the unpacked directory that contains `reaching_experiments/`. Run **Set up meta info** and **Loop through trial data files to clean them up**, ending immediately before **Plot trial info (hand speed and example rasters)**. The preprocessing reads `reaching_experiments/*COactpas*.mat` and creates `trial_data_cell`, with one trial struct array per session. Keep the script's preprocessing parameters, file order, trial order, and unit order.
 
-## DYNAMO inputs
+## Export the four session files
 
-The runner expects four files in the directory supplied with `--data-dir`.
+Run this in the same MATLAB workspace after preprocessing. Set `output_dir` to the intended DYNAMO data directory.
 
-```text
-data/
-  trial_data_1.mat
-  trial_data_2.mat
-  trial_data_3.mat
-  trial_data_4.mat
+```matlab
+output_dir = fullfile(pwd, 'dynamo_data');
+if ~isfolder(output_dir)
+    mkdir(output_dir);
+end
+
+assert(iscell(trial_data_cell) && numel(trial_data_cell) == 4, ...
+    'Expected four preprocessed sessions.');
+expected_units = [29, 23, 65, 56];
+for session = 1:4
+    trial_data = trial_data_cell{session};
+    assert(isstruct(trial_data) && isrow(trial_data) && ~isempty(trial_data), ...
+        'Expected a nonempty row vector of trial structs.');
+    assert(size(trial_data(1).S1_spikes, 2) == expected_units(session), ...
+        'Unexpected neural width for this session.');
+    filename = fullfile(output_dir, sprintf('trial_data_%d.mat', session));
+    save(filename, 'trial_data', '-v7');
+end
 ```
 
-Request the four exact exports from the project maintainers. If you are authorized to evaluate Fixed Holdout, request the complete `split_catalog.csv` as well. Verify the files with preflight. Input hashes are in [`src/dynamo/protocol/matlab_sha256.json`](../src/dynamo/protocol/matlab_sha256.json). The exports preserve trial row order, original identifiers and mode labels. The loader expects `S1_spikes`, `trialID`, `ctrHoldBump`, `tgtDir` or `bumpDir`, `idx_movement_on`, `bin_size`, and the `pos`, `joint_ang`, `force`, and `vel` arrays. The decoder applies the archived validity filters, square-root transforms spike counts, and uses 60 post-onset bins at 10 ms per bin. A 21-bin window produces 40 prediction times. Input and target standardization use the current training partition. Session input dimensions are 29, 23, 65, and 56 units. See [the training workflow](full_model_workflow.md) for the exact Development manifest and Fixed Holdout protocol.
+Each file contains one top-level variable named `trial_data`, a MATLAB struct array. Assign the cell contents with braces, `trial_data_cell{session}`, to save the struct array directly. Use `-v7` on a little-endian MATLAB host. This produces the compressed Level 5 MAT format with the `MATLAB 5.0 MAT-file` header that the DYNAMO loader expects. MATLAB `-v7.3` writes HDF5, which this reader does not support.
+
+The file suffix is the one-based index in the upstream `trial_data_cell`. The table shows the corresponding session order in the reference inputs.
+
+| File | Recording | S1 units | Python session ID |
+|---|---|---:|---:|
+| `trial_data_1.mat` | C, 2017-09-12 | 29 | 0 |
+| `trial_data_2.mat` | C, 2017-09-13 | 23 | 1 |
+| `trial_data_3.mat` | H, 2017-12-04 | 65 | 2 |
+| `trial_data_4.mat` | H, 2017-12-07 | 56 | 3 |
+
+Preserve the struct fields and their values, including `S1_spikes`, `trialID`, `ctrHoldBump`, `tgtDir` or `bumpDir`, `idx_movement_on`, `bin_size`, `pos`, `joint_ang`, `force`, and `vel`. DYNAMO handles the 60-bin movement-aligned crop, 21-bin windows and training-partition scalers after loading.
+
+## Verify the locked study inputs
+
+The export above specifies the loader-compatible layout. Fresh MATLAB saves can differ at the byte level, for example in the MAT-file header timestamp. The locked workflow checks against [the reference SHA-256 values](../src/dynamo/protocol/matlab_sha256.json). For a checksum-locked replay, obtain the exact reference exports from the project maintainers if your files do not match. Request the complete `split_catalog.csv` if you are authorized to evaluate Fixed Holdout. See [the training workflow](full_model_workflow.md) for the locked Development and Holdout protocol.
 
 ```sh
 python -m dynamo.workflow preflight --data-dir data
