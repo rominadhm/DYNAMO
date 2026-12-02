@@ -6,6 +6,8 @@ Install DYNAMO from the [repository root](../README.md#install-and-start) and [p
 
 The packaged configuration in `src/dynamo/protocol/frozen_config.json` uses session-specific adapters, two temporal CNN blocks, a unidirectional 128-unit LSTM, a movement-mode embedding, and mode-gated regression experts. The direction branch uses dropout 0.25 and a detached feature input with a shared session embedding. The passive direction weight is 1.0 and the direction loss coefficient is 0.02. Adapter, fusion, and regression dropout is 0.40, CNN dropout is 0.15, and LSTM internal dropout is 0.0.
 
+F9 is the publication label for the full model; `F4` in configuration fields is its retained experiment identifier. See the [ablation mapping](../ablations/README.md).
+
 ## Experimental workflow
 
 The standard CLI runs 25 Development fits for a full repeated cross-validation report. The reference checkpoint's training record contains only repeat 3 for Development characterization and uses the same fixed full-Development refit schedule described below. Use the existing [reference checkpoint](reference_checkpoint.md) to reproduce inference with its trained weights.

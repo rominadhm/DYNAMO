@@ -35,9 +35,11 @@ Both rows use the same fixed set of 270 movement-epoch entries. The reference ro
 
 ## Install and start
 
-From an authorized checkout, use Python 3.11 or later and install a PyTorch build suitable for your CPU or GPU.
+Use Python 3.11 or later and a PyTorch build suitable for your CPU or GPU. Clone the repository and install from its root:
 
 ```sh
+git clone https://github.com/rominadhm/DYNAMO.git
+cd DYNAMO
 python -m pip install .
 dynamo-train --help
 ```
@@ -66,7 +68,7 @@ The [complete split catalog](https://github.com/rominadhm/DYNAMO/releases/downlo
 | Task | Entry point |
 |---|---|
 | Acquire the original recordings and prepare MATLAB inputs | [Data preparation](docs/DATA.md) |
-| Verify locked inputs and train a fresh model | [Training and evaluation](docs/full_model_workflow.md) |
+| Validate prepared inputs and train a fresh model | [Training and evaluation](docs/full_model_workflow.md) |
 | Load the reference model, decode a crop, and calculate metrics | [Reference model](docs/reference_checkpoint.md) |
 | Follow an interactive walkthrough | [Colab notebooks](notebooks/README.md) |
 | Run classical and neural comparison models | [Baselines](experiments/README.md) |

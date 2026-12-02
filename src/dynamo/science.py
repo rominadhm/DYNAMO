@@ -1,4 +1,4 @@
-"""Archived unified F4 definitions and a selective MATLAB reader."""
+"""Canonical F9 multitask decoder and selective MATLAB input reader."""
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 import hashlib
@@ -860,7 +860,7 @@ class ModeGatedGroupConditionedRegressionHead(nn.Module):
 
 
 class DYNAMOFinalTrialDecoder(nn.Module):
-    """Final configurable DYNAMO decoder for F1-F6."""
+    """DYNAMO temporal multitask decoder with configurable research components."""
 
     def __init__(
         self,
@@ -1888,7 +1888,7 @@ def majority_vote_direction(
     Grouping key:
         session_id + original_trial_index + mode_true
 
-    This matches the leakage-safe split definition.
+    Predictions are grouped by movement-epoch identity.
     """
 
     if indices is None:

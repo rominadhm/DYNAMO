@@ -49,6 +49,9 @@ class ReferenceTests(unittest.TestCase):
                 np.testing.assert_array_equal(result["time_bin"], np.arange(20, 60))
             with self.assertRaisesRegex(ValueError, "shape"):
                 decoder.predict(np.zeros((60, 23)), session=0, mode=0)
+            for session, mode in ((0.0, 0), (0, 0.0), (True, 0), (0, True), (-1, 0), (0, 2)):
+                with self.subTest(session=session, mode=mode), self.assertRaisesRegex(ValueError, "session"):
+                    decoder.predict(np.zeros((60, 29)), session=session, mode=mode)
 
     def test_saved_multitask_scores(self):
         entries = [science.Entry(session, mode, mode, mode, session, science.HOLDOUT)
@@ -67,3 +70,28 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(scores["pooled_r2"], 1.0)
         self.assertEqual(scores["trial_direction_accuracy"], 1.0)
         self.assertEqual(scores["direction_correct"], 8)
+
+    def test_rejects_malformed_saved_predictions_without_catalog(self):
+        entries = [science.Entry(session, mode, mode, mode, session, science.HOLDOUT)
+                   for session in range(4) for mode in range(2)]
+        original = science.identities(entries)
+        labels = np.repeat([entry.direction for entry in entries], 40)
+        targets = np.random.default_rng(42).normal(size=(320, 17))
+        original.update(direction_true=labels, direction_pred=labels,
+                        direction_logits=np.eye(4)[labels], Y_true=targets, Y_pred=targets)
+        def duplicate_bins(p):
+            p["time_bin"][:40] = 20
+        def mixed_labels(p):
+            p["direction_true"][0] = 1
+        def wrong_logits(p):
+            p["direction_pred"][0] = 1
+        def nonfinite(p):
+            p["Y_pred"][0, 0] = np.nan
+        for change in (duplicate_bins, mixed_labels, wrong_logits, nonfinite):
+            with self.subTest(change=change.__name__), TemporaryDirectory() as temp:
+                predictions = {key: value.copy() for key, value in original.items()}
+                change(predictions)
+                path = Path(temp) / "predictions.npz"
+                np.savez(path, **predictions)
+                with self.assertRaises(ValueError):
+                    evaluation.evaluate_predictions(path)

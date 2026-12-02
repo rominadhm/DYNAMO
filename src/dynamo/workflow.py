@@ -620,7 +620,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=("preflight", "status", "cv", "summarize", "refit", "holdout", "unlock"))
     p.add_argument("--data-dir", type=Path, default=Path("data"))
-    p.add_argument("--run-dir", type=Path, default=Path("outputs/dynamo_f4_release"))
+    p.add_argument("--run-dir", type=Path, default=Path("outputs/dynamo_f9"))
     p.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto")
     p.add_argument("--holdout-catalog", type=Path)
     p.add_argument("--confirm", default="")

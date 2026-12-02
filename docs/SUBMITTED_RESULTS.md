@@ -7,3 +7,5 @@ The unified F9 reference checkpoint is a new fit using the same fixed Developmen
 The reference checkpoint produced mode-balanced R² of 0.8002, pooled R² of 0.8688 and direction accuracy of 97.41% (263/270) in one evaluation of the 270 Fixed Holdout movement-epoch entries. These scores apply to the study partition and its movement-epoch unit. Both outputs derive from the same model state. The reference was trained in Google Colab on a Tesla T4 with Python 3.13.16, PyTorch 2.14.1+cu130, NumPy 2.4.6, SciPy 1.16.3 and scikit-learn 1.6.1.
 
 See the [reference checkpoint guide](reference_checkpoint.md) for loading, inference and metric calculation.
+
+The partition unit is a movement epoch. All windows from one epoch stay together, while the partition does not enforce grouping by physical trial or recording session. Interpret the reported scores as movement-epoch decoding within the recorded sessions.

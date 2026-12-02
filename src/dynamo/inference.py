@@ -1,5 +1,6 @@
 """Load the unified F9 reference export and decode movement-aligned spike counts."""
 from dataclasses import dataclass
+from numbers import Integral
 from pathlib import Path
 
 import numpy as np
@@ -20,7 +21,9 @@ class Decoder:
     @torch.inference_mode()
     def predict(self, counts, *, session: int, mode: int):
         """Decode one 60-bin count crop in the original neural-unit order."""
-        if session not in range(len(science.WIDTHS)) or mode not in (0, 1):
+        if (not isinstance(session, Integral) or isinstance(session, (bool, np.bool_))
+                or not isinstance(mode, Integral) or isinstance(mode, (bool, np.bool_))
+                or session not in range(len(science.WIDTHS)) or mode not in (0, 1)):
             raise ValueError("Use session 0–3 and mode 0 (active) or 1 (passive).")
         counts = np.asarray(counts, dtype=np.float32)
         expected = (science.CROP_BINS, science.WIDTHS[session])
@@ -43,7 +46,7 @@ class Decoder:
 
 
 def load_reference(path, *, device="cpu"):
-    """Verify and load the specific F9 reference export from an authorized copy."""
+    """Verify and load the unified F9 reference checkpoint."""
     path = Path(path)
     if workflow.sha(path) != REFERENCE_SHA256:
         raise ValueError("Reference export SHA-256 mismatch.")
