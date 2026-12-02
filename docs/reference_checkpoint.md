@@ -1,6 +1,12 @@
 # Reference checkpoint and inference
 
-The reference file is `DYNAMO_F9_multitask.pt`. This workflow requires an authorized copy of the checkpoint. It contains both output heads, four input scalers, the 17-output target scaler, the architecture configuration and the training provenance. The SHA-256 is `8b77303652c537fd500df2538bdb01296931982ed93faaaa545c9b640ad5c196`.
+Download [`DYNAMO_F9_multitask.pt`](https://github.com/rominadhm/DYNAMO/releases/download/v1.0.0/DYNAMO_F9_multitask.pt) from [release v1.0.0](https://github.com/rominadhm/DYNAMO/releases/tag/v1.0.0) into `private/`. It contains both output heads, four input scalers, the 17-output target scaler, the architecture configuration and the training provenance. Its SHA-256 is `8b77303652c537fd500df2538bdb01296931982ed93faaaa545c9b640ad5c196`.
+
+With the GitHub CLI installed, you can download both release files from the repository root. For a private checkout, sign in with a GitHub account that has repository access.
+
+```sh
+gh release download v1.0.0 --repo rominadhm/DYNAMO --dir private --pattern DYNAMO_F9_multitask.pt --pattern split_catalog.csv
+```
 
 ## Extract a crop in MATLAB
 
@@ -40,6 +46,8 @@ direction_by_bin = np.asarray(prediction["direction_classes"])[prediction["direc
 The loader verifies the file hash and restores the complete model and frozen scalers. The decoder applies the square-root transform and input standardization. The output contains `time_bin` (indices 20–59), `regression` (40 × 17 in the original target units), `direction_logits` (40 × 4), and `direction_classes` (0°, 90°, 180°, 270°). Regression columns follow the order position (2), joint angles (7), force and moment (6), and velocity (2) defined in the loader.
 
 ## Recalculate metrics from saved predictions
+
+Use the [complete split catalog](https://github.com/rominadhm/DYNAMO/releases/download/v1.0.0/split_catalog.csv) with your saved Fixed Holdout prediction file.
 
 ```sh
 python -m dynamo.evaluation private/holdout/predictions.npz --holdout-catalog private/split_catalog.csv

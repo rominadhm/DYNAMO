@@ -1,6 +1,6 @@
 # Full-model workflow
 
-Install DYNAMO from the [repository root](../README.md#install-and-start) and [prepare your four MATLAB session files](DATA.md) from Dryad. The standard workflow checks their compatibility with the fixed Development entries. Fixed Holdout also requires the original full `split_catalog.csv` through an approved access route.
+Install DYNAMO from the [repository root](../README.md#install-and-start) and [prepare your four MATLAB session files](DATA.md) from Dryad. The standard workflow checks their compatibility with the fixed Development entries. Before evaluating Fixed Holdout, download [`split_catalog.csv`](https://github.com/rominadhm/DYNAMO/releases/download/v1.0.0/split_catalog.csv) into `private/`. Keep its bytes intact so the evaluator can verify the frozen memberships. Its SHA-256 is `8b8eca086f056ad4721a8c19fe4964514230f83ea0892a18df8c14c0d93c0bc6`.
 
 ## Canonical model
 

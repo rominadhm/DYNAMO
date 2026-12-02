@@ -42,20 +42,24 @@ python -m pip install .
 dynamo-train --help
 ```
 
-With the authorized reference checkpoint and a movement-aligned spike-count crop:
+Download the [F9 reference checkpoint](https://github.com/rominadhm/DYNAMO/releases/download/v1.0.0/DYNAMO_F9_multitask.pt) from [release v1.0.0](https://github.com/rominadhm/DYNAMO/releases/tag/v1.0.0) into `private/`. Use the [MATLAB crop example](docs/reference_checkpoint.md#extract-a-crop-in-matlab) to create the inference input.
 
 ```python
-import numpy as np
+from scipy.io import loadmat
 from dynamo.inference import load_reference
 
 decoder = load_reference("private/DYNAMO_F9_multitask.pt")
-result = decoder.predict(np.load("private/session1_counts.npy"), session=0, mode=0)
+crop = loadmat("dynamo_inference_input.mat")
+result = decoder.predict(crop["spike_counts"], session=int(crop["session_index"].item()),
+                         mode=int(crop["movement_mode"].item()))
 print(result["regression"].shape, result["direction_logits"].shape)
 ```
 
 Session indices are zero-based. Mode 0 is active and mode 1 is passive. See the [checkpoint and inference guide](docs/reference_checkpoint.md) for the input contract and output units.
 
 Prepare the four session exports from the original Dryad recordings using the [MATLAB data guide](docs/DATA.md), then run `dynamo-train preflight --data-dir dynamo_data`.
+
+The [complete split catalog](https://github.com/rominadhm/DYNAMO/releases/download/v1.0.0/split_catalog.csv) is available in the same release for Fixed Holdout evaluation.
 
 ## Research workflows
 

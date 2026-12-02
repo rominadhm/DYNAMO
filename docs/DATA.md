@@ -61,7 +61,7 @@ Point preflight at the directory containing the four session files.
 dynamo-train preflight --data-dir dynamo_data
 ```
 
-Preflight checks the recording order and neural widths, a consistent unit guide within each recording, and the trial IDs, movement modes and direction labels at the frozen Development row positions. It checks the movement-onset crop, 10 ms temporal resolution and the shape and finiteness of the model inputs and behavioral targets. Pass the same files to the [training workflow](full_model_workflow.md). Fixed Holdout additionally requires the original full split catalog through an approved access route.
+Preflight checks the recording order and neural widths, a consistent unit guide within each recording, and the trial IDs, movement modes and direction labels at the frozen Development row positions. It checks the movement-onset crop, 10 ms temporal resolution and the shape and finiteness of the model inputs and behavioral targets. Pass the same files to the [training workflow](full_model_workflow.md). For Fixed Holdout, download the [complete `split_catalog.csv`](https://github.com/rominadhm/DYNAMO/releases/download/v1.0.0/split_catalog.csv) from release v1.0.0.
 
 The standard workflow accepts independently saved files that pass these checks. Exact archival comparison is an optional `--archival` mode for parties who already have lawful access to the exact historical inputs. The compatibility checks do not establish numerical equivalence with the archived study data.
 

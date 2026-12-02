@@ -1,6 +1,6 @@
 # DYNAMO notebooks
 
-Open either notebook in Google Colab using **File → Upload notebook**. Place an authorized source checkout and the requested inputs in your Drive, then edit the paths in the setup cells. The notebooks use the same installed package as the command line.
+Open either notebook in Google Colab using **File → Upload notebook**. Put the extracted [v1.0.0 source](https://github.com/rominadhm/DYNAMO/archive/refs/tags/v1.0.0.zip) in your Drive at `MyDrive/DYNAMO/source`, or edit the source path in the setup cell. Save the [F9 checkpoint](https://github.com/rominadhm/DYNAMO/releases/download/v1.0.0/DYNAMO_F9_multitask.pt) for inference and the [complete split catalog](https://github.com/rominadhm/DYNAMO/releases/download/v1.0.0/split_catalog.csv) for Fixed Holdout under `MyDrive/DYNAMO/artifacts`. The notebooks use the same installed package as the command line.
 
 | Notebook | Workflow |
 |---|---|
